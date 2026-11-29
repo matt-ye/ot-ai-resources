@@ -54,6 +54,7 @@
 **啟動順序**：本檔 → [[AI_COLLABORATION]] → [[CURRENT_HANDOFF]] → [[MOC 總圖]] 與相關領域 MOC。
 接手前先看 handoff 的 `owner`、`status`、`locked_files`；沒取得寫入權就只讀並回報。
 **檢索順序**：先看 `2_compression/` 與 `3_discovery/`，再看 `cards/`；找檔案先查資料夾內的 README，不要遞迴掃全庫。
+**指路**：若你有跨對話的記憶檔，先跟使用者說一聲，再寫一行「知識庫在這個資料夾，需要時先查 MOC 總圖」。只寫這一行，不要把卡片內容抄進記憶。
 **讀教材**：讀 `1_input/_extracted/` 的純文字版，不要直接開 pdf、pptx、docx 原檔。
 **交出控制權前**（或對話快滿時）更新 handoff：完成事項、改了哪些檔、驗證結果、未解問題、下一個最小動作。
 **驗收**：產物符合格式、wikilink 都解析得到、handoff 已記錄。子代理的回報不算驗收，一律回磁碟清點。
