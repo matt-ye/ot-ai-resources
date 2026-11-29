@@ -8,6 +8,7 @@
 | 日期 | 2026 年 12 月 2 日（三） |
 | 時間 | 12:00–13:10 |
 | 地點 | 公衛 431 教室（另有線上參加） |
+| 投影片 | [網頁版（可換頁、縮放、全螢幕）](https://mattye.dev/projects/one-more-step/agent-talking-to-doing/)｜[PDF](slides/讓你的Agent從會說到會做_投影片.pdf) |
 
 ## 一個循環
 
