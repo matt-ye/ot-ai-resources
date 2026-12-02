@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Check extraction JSON files against extraction_schema.json (standard library only).
 
-Supports the small subset of JSON Schema that the schema uses: type, required,
-properties, items, minItems, enum, pattern and local $ref to #/$defs/.
+Supports a small subset of JSON Schema: type (object, array, string, number,
+integer, boolean, null, or a list of these), required, properties, items,
+minItems, enum, pattern and local $ref to #/$defs/.
+It checks the format only. Whether each quote really is in the paper is
+check_quotes.py's job.
 Usage: python validate_extraction.py extraction_schema.json folder_or_file [...]
 License: MIT.
 """
@@ -12,6 +15,26 @@ import re
 import sys
 
 TYPES = {"object": dict, "array": list, "string": str}
+KNOWN_TYPES = set(TYPES) | {"number", "integer", "boolean", "null"}
+
+
+def is_type(node, t):
+    """True if node is of JSON Schema type t.
+
+    bool is a subclass of int in Python, so True would pass as a number unless
+    it is ruled out first. As in JSON Schema, 10.0 counts as an integer.
+    """
+    if t == "boolean":
+        return isinstance(node, bool)
+    if t == "null":
+        return node is None
+    if isinstance(node, bool):
+        return False
+    if t == "number":
+        return isinstance(node, (int, float))
+    if t == "integer":
+        return isinstance(node, int) or (isinstance(node, float) and node.is_integer())
+    return isinstance(node, TYPES[t])
 
 
 def validate(node, schema, root, path="$"):
@@ -23,8 +46,13 @@ def validate(node, schema, root, path="$"):
             target = target[part]
         return validate(node, target, root, path)
     t = schema.get("type")
-    if t and not isinstance(node, TYPES[t]):
-        return [f"{path}：型別應為 {t}"]
+    if t:
+        wanted = t if isinstance(t, list) else [t]  # "type": ["string", "null"] is allowed
+        unknown = [x for x in wanted if x not in KNOWN_TYPES]
+        if unknown:
+            return [f"{path}：schema 用了這支程式不認得的型別 {unknown}"]
+        if not any(is_type(node, x) for x in wanted):
+            return [f"{path}：型別應為 {' 或 '.join(wanted)}"]
     if "enum" in schema and node not in schema["enum"]:
         errs.append(f"{path}：值 {node!r} 不在允許清單 {schema['enum']}")
     if "pattern" in schema and isinstance(node, str) and not re.search(schema["pattern"], node):

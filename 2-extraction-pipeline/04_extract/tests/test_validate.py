@@ -52,5 +52,48 @@ class ValidateTests(unittest.TestCase):
         self.assertTrue(ve.validate(bad, SCHEMA, SCHEMA))
 
 
+class TypeTests(unittest.TestCase):
+    """Types the teaching schema does not use, but a reader's own schema may."""
+
+    def ok(self, node, t):
+        return ve.validate(node, {"type": t}, {}) == []
+
+    def test_number(self):
+        self.assertTrue(self.ok(1.5, "number"))
+        self.assertTrue(self.ok(3, "number"))
+        self.assertFalse(self.ok("3", "number"))
+
+    def test_integer(self):
+        self.assertTrue(self.ok(3, "integer"))
+        self.assertTrue(self.ok(3.0, "integer"))
+        self.assertFalse(self.ok(3.5, "integer"))
+
+    def test_boolean_is_not_a_number(self):
+        self.assertTrue(self.ok(True, "boolean"))
+        self.assertFalse(self.ok(True, "number"))
+        self.assertFalse(self.ok(False, "integer"))
+        self.assertFalse(self.ok(1, "boolean"))
+
+    def test_null(self):
+        self.assertTrue(self.ok(None, "null"))
+        self.assertFalse(self.ok("", "null"))
+
+    def test_list_of_types(self):
+        self.assertTrue(self.ok(None, ["string", "null"]))
+        self.assertTrue(self.ok("x", ["string", "null"]))
+        self.assertFalse(self.ok(1, ["string", "null"]))
+
+    def test_unknown_type_is_reported_not_crashed(self):
+        errs = ve.validate("x", {"type": "date"}, {})
+        self.assertEqual(len(errs), 1)
+        self.assertIn("date", errs[0])
+
+    def test_nested_number_field(self):
+        schema = {"type": "object", "required": ["n", "blinded"],
+                  "properties": {"n": {"type": "integer"}, "blinded": {"type": "boolean"}}}
+        self.assertEqual(ve.validate({"n": 20, "blinded": False}, schema, schema), [])
+        self.assertEqual(len(ve.validate({"n": "20", "blinded": "no"}, schema, schema)), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
