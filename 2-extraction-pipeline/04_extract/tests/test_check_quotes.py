@@ -37,6 +37,12 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(cq.normalize("ﬁnal"), "final")
         self.assertEqual(cq.normalize("１２"), "12")
 
+    def test_superscript_is_not_folded(self):
+        self.assertNotEqual(cq.normalize("10\u00b3"), cq.normalize("103"))
+
+    def test_zero_width_characters_are_dropped(self):
+        self.assertEqual(cq.normalize("task\u200bgroup"), "taskgroup")
+
     def test_content_differences_are_kept(self):
         self.assertNotEqual(cq.normalize("20 to the task group"), cq.normalize("21 to the task group"))
 
@@ -84,6 +90,31 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(len(reminders), 1)
         self.assertIn("22", reminders[0])
 
+    def test_document_without_any_quote_key_fails(self):
+        for d in ([], {"arms": [{"n_randomized": {"value": "20"}}]}):
+            errors, _ = cq.check(d, SOURCE)
+            self.assertEqual(len(errors), 1)
+
+    def test_number_stored_as_int_still_needs_a_quote(self):
+        errors, _ = cq.check(doc(value=20, quote="", location=""), SOURCE)
+        self.assertEqual(len(errors), 1)
+
+    def test_label_with_a_digit_is_not_a_number(self):
+        errors, reminders = cq.check(doc(mean="Unclear", dispersion="Unclear", dispersion_type="95% CI",
+                                         timepoint="week 4", quote="", location=""), SOURCE)
+        self.assertEqual((errors, reminders), ([], []))
+
+    def test_number_must_match_as_a_whole(self):
+        self.assertFalse(cq.number_in("2.5", "mean was 12.5"))
+        self.assertFalse(cq.number_in("1", "mean was 12.5"))
+        self.assertFalse(cq.number_in("12", "mean was 12.5"))
+        self.assertTrue(cq.number_in("12.5", "mean was 12.5."))
+        self.assertTrue(cq.number_in("50", "ranged 10-50 points"))
+
+    def test_lost_minus_sign_is_noticed(self):
+        self.assertFalse(cq.number_in("3.2", "change of -3.2 points"))
+        self.assertTrue(cq.number_in("-3.2", "change of -3.2 points"))
+
     def test_every_quote_in_the_document_is_checked(self):
         d = {"arms": [{"a": {"value": "20", "quote": "20 to the task group", "location": ""},
                        "b": {"value": "99", "quote": "99 dropped out", "location": ""}},
@@ -119,6 +150,31 @@ class MainTests(unittest.TestCase):
         code, out = self.run_main({"1.json": doc(value="25", quote="25 to the task group", location="")}, {"1.txt": SOURCE})
         self.assertEqual(code, 1)
         self.assertIn("[不合格]", out)
+
+    def test_empty_folder_is_not_a_pass(self):
+        code, out = self.run_main({}, {"1.txt": SOURCE})
+        self.assertEqual(code, 1)
+
+    def test_empty_source_is_reported(self):
+        code, out = self.run_main({"1.json": doc(value="20", quote="20 to the task group", location="")}, {"1.txt": " \n"})
+        self.assertEqual(code, 1)
+        self.assertIn("空的", out)
+
+    def test_bom_json_is_read_and_utf16_source_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "1.json"), "w", encoding="utf-8-sig") as f:
+                json.dump(doc(value="20", quote="20 to the task group", location=""), f)
+            with open(os.path.join(tmp, "1.txt"), "w", encoding="utf-16") as f:
+                f.write(SOURCE)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = cq.main(["check_quotes.py", tmp, tmp])
+            self.assertEqual(code, 1)
+            self.assertIn("UTF-8", out.getvalue())
+            with open(os.path.join(tmp, "1.txt"), "w", encoding="utf-8") as f:
+                f.write(SOURCE)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cq.main(["check_quotes.py", tmp, tmp]), 0)
 
     def test_missing_source_counts_as_bad(self):
         code, out = self.run_main({"9.json": doc(value="Unclear", quote="", location="")}, {"1.txt": SOURCE})

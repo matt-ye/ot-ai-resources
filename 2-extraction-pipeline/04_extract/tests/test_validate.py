@@ -95,5 +95,25 @@ class TypeTests(unittest.TestCase):
         self.assertEqual(len(ve.validate({"n": "20", "blinded": "no"}, schema, schema)), 2)
 
 
+class MainTests(unittest.TestCase):
+    def run_main(self, files):
+        import contextlib
+        import io
+        import tempfile
+        schema = os.path.join(HERE, "..", "extraction_schema.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, (enc, d) in files.items():
+                with open(os.path.join(tmp, name), "w", encoding=enc) as f:
+                    json.dump(d, f)
+            with contextlib.redirect_stdout(io.StringIO()):
+                return ve.main(["validate_extraction.py", schema, tmp])
+
+    def test_file_with_bom_is_read(self):
+        self.assertEqual(self.run_main({"1.json": ("utf-8-sig", GOOD)}), 0)
+
+    def test_empty_folder_is_not_a_pass(self):
+        self.assertEqual(self.run_main({}), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

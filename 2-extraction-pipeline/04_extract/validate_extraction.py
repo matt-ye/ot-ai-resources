@@ -76,7 +76,7 @@ def validate(node, schema, root, path="$"):
 def main(argv):
     if len(argv) < 3:
         sys.exit("用法：python validate_extraction.py extraction_schema.json 資料夾或檔案 [...]")
-    with open(argv[1], encoding="utf-8") as f:
+    with open(argv[1], encoding="utf-8-sig") as f:
         schema = json.load(f)
     files = []
     for p in argv[2:]:
@@ -84,10 +84,13 @@ def main(argv):
             files += [os.path.join(p, x) for x in sorted(os.listdir(p)) if x.endswith(".json")]
         else:
             files.append(p)
+    if not files:
+        print("找不到任何 .json 檔，請確認路徑。")
+        return 1
     bad = 0
     for fp in files:
         try:
-            with open(fp, encoding="utf-8") as f:
+            with open(fp, encoding="utf-8-sig") as f:  # -sig: Notepad on Windows adds a BOM
                 doc = json.load(f)
         except (OSError, ValueError) as e:
             print(f"[壞檔] {fp}：{e}")
