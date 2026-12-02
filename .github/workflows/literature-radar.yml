@@ -11,7 +11,7 @@ name: Literature radar
 
 on:
   schedule:
-    - cron: '0 6 1 * *'      # 每月 1 號 06:00 UTC（台灣時間 14:00）
+    - cron: '17 6 1 * *'     # 每月 1 號 06:17 UTC（台灣時間 14:17）。避開整點：整點最擁擠，排程可能被延遲或整次跳過
   workflow_dispatch: {}       # 也可以在 Actions 頁面手動按 Run workflow
 
 # 只要這兩項權限：讀程式碼、開 Issue（同時用來讀回舊 Issue 做去重）。
