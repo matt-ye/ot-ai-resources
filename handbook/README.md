@@ -248,7 +248,7 @@ AI 給的引用，一律回 PubMed 原始頁面核對。在 PubMed 輸入該 PMI
 | NVIDIA NIM | 試用 NVIDIA 託管的開源與 Nemotron 模型。官方寫「免費推論」，額度數字未確認 | https://build.nvidia.com | 開任一模型頁 → Get API Key → 用 email 登入或建立 NVIDIA 帳號 → 複製金鑰 | 定位為原型試用，不建議正式使用；官方條款原文未確認 |
 | Cloudflare Workers AI | 邊緣託管的開源模型。每天 10,000 Neurons（Cloudflare 計算 AI 用量的單位）免費，UTC 0 點（台灣時間早上 8 點）重置 | https://dash.cloudflare.com | 登入 Cloudflare → Workers AI → Use REST API → Create a Workers AI API Token → 同頁複製 Account ID | 官方表示不用客戶內容訓練；標準推論不保留輸入與輸出 |
 | OpenRouter | 一把金鑰接多家模型。名稱結尾為 :free 的模型每分鐘 20 次、每天 50 次；累計儲值 10 美元以上提高到每天 1,000 次 | https://openrouter.ai/settings/keys | 註冊或登入 → Settings → Keys → Create Key → 呼叫時選結尾為 :free 的模型 | OpenRouter 預設不存提示內容，但部分免費模型的上游供應商會用輸入訓練 |
-| Mistral | 歐洲模型，聊天與 OCR。Studio 預設為免費模式、不需信用卡；額度數字官方未列 | https://console.mistral.ai | 登入 → API Keys → Create new key（設名稱與到期日）→ 複製存好 | 免費模式的輸入輸出可能被用於訓練，可申請退出 |
+| Mistral | 歐洲模型，聊天與 OCR。免費模式可以建立金鑰，但不含 API 用量，呼叫模型會回 402 錯誤；要先預付點數，或改用含 API 用量的付費方案（2026-12-24 查證，見[官方說明](https://docs.mistral.ai/deployment/laplateforme/tier/)） | https://console.mistral.ai | 登入 → API Keys → Create new key（設名稱與到期日）→ 複製存好 | 輸入輸出是否用於訓練，這次未能從官方頁確認，使用前請看隱私政策 |
 | Google AI Studio（Gemini API） | Gemini 與 Gemma 模型，免費層仍提供 Flash 等系列；額度看 AI Studio 內的限額頁 | https://aistudio.google.com/apikey | 用 Google 帳號登入 → 接受服務條款 → API Keys → Create API key → 複製 | 免費層內容可能用於改進產品，人工審閱員可能閱讀；不要送敏感或個人資料 |
 
 免費方案的資料政策差異很大，所以免費層只處理公開資料。
